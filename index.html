@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Salary Budget & Investment Calculator</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">₹</span>
+        <span class="logo-text">Smart Budgeting And Investment</span>
+      </div>
+      <p class="header-sub">Smart Budget & Investment Planner</p>
+    </div>
+  </header>
+
+  <!-- Hero Input Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="input-card">
+        <h1 class="hero-title">Plan Your Financial Future</h1>
+        <p class="hero-desc">Enter your monthly salary to get a complete breakdown of your budget, spending, savings & investments.</p>
+        <div class="salary-input-group">
+          <span class="rupee-prefix">₹</span>
+          <input
+            type="number"
+            id="salaryInput"
+            placeholder="Enter Monthly Salary"
+            min="0"
+            step="1000"
+          />
+          <button id="calculateBtn" onclick="calculate()">Calculate</button>
+        </div>
+        <p class="input-hint">e.g., ₹50,000 · ₹1,00,000 · ₹2,50,000</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results (hidden until calculated) -->
+  <div id="results" class="hidden">
+
+    <!-- Snapshot Cards -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Your Monthly Snapshot</h2>
+        <div class="snapshot-grid">
+          <div class="snap-card needs">
+            <div class="snap-icon">🏠</div>
+            <div class="snap-label">Essentials / Needs</div>
+            <div class="snap-pct">50%</div>
+            <div class="snap-amount" id="needsAmount">₹0</div>
+          </div>
+          <div class="snap-card wants">
+            <div class="snap-icon">🛍️</div>
+            <div class="snap-label">Wants / Lifestyle</div>
+            <div class="snap-pct">30%</div>
+            <div class="snap-amount" id="wantsAmount">₹0</div>
+          </div>
+          <div class="snap-card savings">
+            <div class="snap-icon">📈</div>
+            <div class="snap-label">Savings & Investments</div>
+            <div class="snap-pct">20%</div>
+            <div class="snap-amount" id="savingsAmount">₹0</div>
+          </div>
+          <div class="snap-card emergency">
+            <div class="snap-icon">🛡️</div>
+            <div class="snap-label">Emergency Fund Goal</div>
+            <div class="snap-pct">6 Months</div>
+            <div class="snap-amount" id="emergencyAmount">₹0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="section bg-alt">
+      <div class="container">
+        <h2 class="section-title">Visual Breakdown</h2>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3 class="chart-title">50/30/20 Overview</h3>
+            <canvas id="overviewChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-title">Needs Breakdown</h3>
+            <canvas id="needsChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-title">Wants Breakdown</h3>
+            <canvas id="wantsChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-title">Savings Breakdown</h3>
+            <canvas id="savingsChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detailed Breakdown Tables -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Detailed Breakdown</h2>
+        <div class="tables-grid">
+
+          <!-- Needs Table -->
+          <div class="table-card needs-border">
+            <div class="table-header needs-bg">
+              <span class="table-icon">🏠</span>
+              <h3>Essentials / Needs <span>(50% of Salary)</span></h3>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>% of Needs</th>
+                  <th>Amount (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="needsTable"></tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td>Total</td>
+                  <td>100%</td>
+                  <td id="needsTotal">₹0</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Wants Table -->
+          <div class="table-card wants-border">
+            <div class="table-header wants-bg">
+              <span class="table-icon">🛍️</span>
+              <h3>Wants / Lifestyle <span>(30% of Salary)</span></h3>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>% of Wants</th>
+                  <th>Amount (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="wantsTable"></tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td>Total</td>
+                  <td>100%</td>
+                  <td id="wantsTotal">₹0</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Savings Table -->
+          <div class="table-card savings-border">
+            <div class="table-header savings-bg">
+              <span class="table-icon">📈</span>
+              <h3>Savings & Investments <span>(20% of Salary)</span></h3>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>% of Savings</th>
+                  <th>Amount (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="savingsTable"></tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td>Total</td>
+                  <td>100%</td>
+                  <td id="savingsTotal">₹0</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Investment Projections -->
+    <section class="section bg-alt">
+      <div class="container">
+        <h2 class="section-title">Investment Growth Projection</h2>
+        <p class="section-sub">See how your monthly savings can grow over time with compound interest.</p>
+        <div class="projection-controls">
+          <div class="proj-control">
+            <label>Annual Return Rate (%)</label>
+            <input type="number" id="returnRate" value="12" min="1" max="30" step="0.5" onchange="updateProjection()"/>
+          </div>
+          <div class="proj-control">
+            <label>Projection Years</label>
+            <input type="number" id="projYears" value="10" min="1" max="40" step="1" onchange="updateProjection()"/>
+          </div>
+        </div>
+        <div class="chart-card wide">
+          <canvas id="projectionChart"></canvas>
+        </div>
+        <div class="projection-summary" id="projectionSummary"></div>
+      </div>
+    </section>
+
+    <!-- Tips Section -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">💡 Smart Money Tips</h2>
+        <div class="tips-grid" id="tipsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Download Button -->
+    <section class="section bg-alt">
+      <div class="container center">
+        <button class="download-btn" onclick="downloadSummary()">⬇ Download Summary as PDF</button>
+        <button class="reset-btn" onclick="resetCalc()">↺ Recalculate</button>
+      </div>
+    </section>
+
+  </div><!-- end #results -->
+
+  <footer class="footer">
+    <p>Salary Budget & Investment Calculator</p>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/pdf.js"></script>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
